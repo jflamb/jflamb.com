@@ -41,6 +41,7 @@ body {
   z-index: 2;
   align-self: center;
   justify-self: center;
+  min-width: 0;
   width: min(100%, 66rem);
   padding-block: 4rem;
   text-align: center;
@@ -63,7 +64,9 @@ h1 {
 }
 
 p {
+  max-width: 100%;
   margin-inline: auto;
+  overflow-wrap: break-word;
 }
 
 .lead {
@@ -137,15 +140,19 @@ footer {
   }
 
   .message {
-    padding-block: 5rem;
+    padding-block: 3rem;
   }
 
   h1 {
     font-size: clamp(4rem, 21vw, 6.5rem);
   }
 
+  .lead {
+    max-width: 19rem;
+  }
+
   .detail {
-    max-width: 31rem;
+    max-width: 18rem;
   }
 
   .shape-left {
