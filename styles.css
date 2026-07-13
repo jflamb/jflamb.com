@@ -1,12 +1,22 @@
+/* jflamb.com — the cover of the Ledger set.
+   Tokens come from ./ledger.css (vendored from @jflamb/ledger; refresh with
+   `npm run sync:site` in the ledger repo). This file holds only site-local
+   layout and the licensed decoration: the organic shapes. */
+
 :root {
-  color-scheme: light;
-  --background: #f7f3ea;
-  --ink: #17272a;
-  --accent: #4e7571;
-  --wash: #d8ddcf;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  /* site-local decoration tokens — alias down to Ledger, never redefine it */
+  --shape-fill: #d8ddcf;
+  --shape-line: var(--color-action);
+}
+
+:root[data-theme="dark"] {
+  --shape-fill: #1d251e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shape-fill: #1d251e;
+  }
 }
 
 * {
@@ -21,13 +31,13 @@ body {
 }
 
 body {
-  background: var(--background);
-  color: var(--ink);
-  font-family: var(--sans);
+  background: var(--color-surface-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-prose);
   text-rendering: optimizeLegibility;
 }
 
-.placeholder {
+.cover {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -47,20 +57,30 @@ body {
   text-align: center;
 }
 
+.eyebrow {
+  margin: 0 0 clamp(1.25rem, 2.5vw, 2rem);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
 h1 {
   margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(4rem, 10vw, 9.5rem);
+  font-family: var(--font-prose);
+  font-size: var(--text-hero);
   font-weight: 400;
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  text-wrap: balance;
 }
 
 .rule {
   width: clamp(5rem, 9vw, 8.5rem);
   height: 0.25rem;
   margin: clamp(2rem, 4vw, 3.25rem) auto clamp(1.75rem, 3.5vw, 2.75rem);
-  background: var(--accent);
+  background: var(--color-action);
 }
 
 p {
@@ -71,25 +91,27 @@ p {
 
 .lead {
   margin-block: 0;
-  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.25;
 }
 
 .detail {
-  max-width: 48rem;
+  max-width: 44rem;
   margin-block: clamp(1.2rem, 2.5vw, 2rem) 0;
-  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
   line-height: 1.6;
+  color: var(--color-text-secondary);
 }
 
 footer {
   z-index: 2;
   justify-self: center;
-  color: var(--accent);
-  font-size: 1rem;
-  letter-spacing: 0.02em;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  color: var(--color-link);
 }
 
 .shape,
@@ -100,7 +122,7 @@ footer {
 }
 
 .shape {
-  background: var(--wash);
+  background: var(--shape-fill);
   opacity: 0.68;
   filter: saturate(0.7);
 }
@@ -128,14 +150,15 @@ footer {
   bottom: -12rem;
   width: clamp(25rem, 49vw, 57rem);
   aspect-ratio: 1;
-  border: 0.2rem solid var(--accent);
+  border: 0.2rem solid var(--shape-line);
   border-left-color: transparent;
   border-radius: 48% 52% 45% 55% / 57% 43% 57% 43%;
   transform: rotate(-18deg);
+  opacity: 0.75;
 }
 
 @media (max-width: 48rem) {
-  .placeholder {
+  .cover {
     padding: 2rem 1.5rem;
   }
 
@@ -144,15 +167,15 @@ footer {
   }
 
   h1 {
-    font-size: clamp(4rem, 21vw, 6.5rem);
+    font-size: clamp(3.4rem, 19vw, 6rem);
   }
 
   .lead {
-    max-width: 19rem;
+    max-width: 21rem;
   }
 
   .detail {
-    max-width: 18rem;
+    max-width: 19rem;
   }
 
   .shape-left {
@@ -170,14 +193,23 @@ footer {
   }
 }
 
+/* High contrast: Ledger flips the palette system-wide; the site only
+   quiets its decoration further. */
 @media (prefers-contrast: more) {
-  :root {
-    --background: #ffffff;
-    --ink: #081214;
-    --accent: #1d5751;
-  }
-
   .shape {
     opacity: 0.35;
+  }
+
+  .line {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -7,18 +7,36 @@
       name="description"
       content="Jaime Lamb's personal site is getting a fresh start."
     />
-    <meta name="theme-color" content="#f7f3ea" />
+    <meta name="theme-color" content="#f6f3eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#10150f" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://jflamb.com/" />
+    <link rel="stylesheet" href="./ledger.css" />
     <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // No-flash theme bootstrap: the jflamb-theme cookie is shared by every
+      // *.jflamb.com site; localStorage is the same-origin fallback. Without
+      // either, Ledger follows the system preference on its own.
+      (function () {
+        try {
+          var t =
+            (document.cookie.match(/(?:^|; )jflamb-theme=(dark|light)/) || [])[1] ||
+            localStorage.getItem("jflamb-theme");
+          if (t) document.documentElement.dataset.theme = t;
+        } catch (e) {
+          /* private-mode storage errors fall back to the system preference */
+        }
+      })();
+    </script>
     <title>Jaime Lamb</title>
   </head>
   <body>
-    <main class="placeholder" aria-labelledby="page-title">
+    <main class="cover" aria-labelledby="page-title">
       <div class="shape shape-left" aria-hidden="true"></div>
       <div class="shape shape-right" aria-hidden="true"></div>
       <div class="line" aria-hidden="true"></div>
 
       <section class="message">
+        <p class="eyebrow">Personal site · est. 2026</p>
         <h1 id="page-title">Jaime Lamb</h1>
         <div class="rule" aria-hidden="true"></div>
         <p class="lead">This site is getting a fresh start.</p>
