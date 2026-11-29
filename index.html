@@ -10,23 +10,72 @@
     <meta name="theme-color" content="#f6f3eb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#10150f" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://jflamb.com/" />
-    <link rel="stylesheet" href="./ledger.css" />
-    <link rel="stylesheet" href="./styles.css" />
     <script>
-      // No-flash theme bootstrap: the jflamb-theme cookie is shared by every
-      // *.jflamb.com site; localStorage is the same-origin fallback. Without
-      // either, Ledger follows the system preference on its own.
-      (function () {
+      (() => {
+        const key = "jflamb-theme";
+        const root = document.documentElement;
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const colors = [...document.querySelectorAll('meta[name="theme-color"]')];
+        const themeColors = { light: colors[0].content, dark: colors[1].content };
+        let saved;
+
+        // The shared cookie wins across jflamb.com. Storage is a local fallback.
         try {
-          var t =
-            (document.cookie.match(/(?:^|; )jflamb-theme=(dark|light)/) || [])[1] ||
-            localStorage.getItem("jflamb-theme");
-          if (t) document.documentElement.dataset.theme = t;
-        } catch (e) {
-          /* private-mode storage errors fall back to the system preference */
+          saved = document.cookie.match(/(?:^|;\s*)jflamb-theme=(dark|light)(?:;|$)/)?.[1];
+        } catch {
+          // Cookie access may be disabled.
         }
+        if (!saved) {
+          try {
+            const local = localStorage.getItem(key);
+            if (local === "light" || local === "dark") saved = local;
+          } catch {
+            // With no stored preference, CSS follows the system.
+          }
+        }
+
+        function applyTheme(theme) {
+          root.dataset.theme = theme;
+          for (const color of colors) color.content = themeColors[theme];
+        }
+
+        if (saved) applyTheme(saved);
+
+        document.addEventListener("DOMContentLoaded", () => {
+          const toggle = document.getElementById("dark-mode");
+          toggle.checked = saved ? saved === "dark" : system.matches;
+          toggle.closest("label").hidden = false;
+
+          system.addEventListener("change", ({ matches }) => {
+            if (!saved) toggle.checked = matches;
+          });
+          toggle.addEventListener("change", () => {
+            saved = toggle.checked ? "dark" : "light";
+            applyTheme(saved);
+
+            try {
+              localStorage.setItem(key, saved);
+            } catch {
+              // The cookie can still save the choice.
+            }
+
+            try {
+              const secure = location.protocol === "https:";
+              const shared = secure && /(?:^|\.)jflamb\.com$/.test(location.hostname);
+              const attrs = `Path=/; SameSite=Lax${secure ? "; Secure" : ""}`;
+              // Remove a legacy host-only cookie before updating the shared one.
+              if (shared) document.cookie = `${key}=; Max-Age=0; ${attrs}`;
+              const domain = shared ? "; Domain=jflamb.com" : "";
+              document.cookie = `${key}=${saved}; Max-Age=31536000; ${attrs}${domain}`;
+            } catch {
+              // Local storage can still save the choice.
+            }
+          });
+        });
       })();
     </script>
+    <link rel="stylesheet" href="./ledger.css" />
+    <link rel="stylesheet" href="./styles.css" />
     <title>Jaime Lamb</title>
   </head>
   <body>
@@ -34,6 +83,11 @@
       <div class="shape shape-left" aria-hidden="true"></div>
       <div class="shape shape-right" aria-hidden="true"></div>
       <div class="line" aria-hidden="true"></div>
+
+      <label class="theme-control" hidden>
+        <input id="dark-mode" type="checkbox" role="switch" />
+        <span>Dark mode</span>
+      </label>
 
       <section class="message">
         <p class="eyebrow">Personal site · est. 2026</p>
