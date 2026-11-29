@@ -11,6 +11,11 @@
 
 :root[data-theme="dark"] {
   --shape-fill: #1d251e;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -42,13 +47,55 @@ body {
   isolation: isolate;
   display: grid;
   min-height: 100svh;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
   overflow: hidden;
   padding: clamp(2rem, 5vw, 4.5rem);
 }
 
+.theme-control {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--space-2);
+  min-block-size: var(--control-min-block-size);
+  padding-inline: var(--space-2);
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+.theme-control[hidden] {
+  display: none;
+}
+
+.theme-control input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-action);
+  cursor: pointer;
+}
+
+.theme-control input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (forced-colors: active) {
+  .theme-control input:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media print {
+  .theme-control {
+    display: none;
+  }
+}
+
 .message {
   z-index: 2;
+  grid-row: 2;
   align-self: center;
   justify-self: center;
   min-width: 0;
@@ -107,6 +154,7 @@ p {
 
 footer {
   z-index: 2;
+  grid-row: 3;
   justify-self: center;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
